@@ -1,4 +1,4 @@
-export const STREAM_PLAYER_VERSION='3';
+export const STREAM_PLAYER_VERSION='4';
 export const STREAM_PLAYER_TTL_MS=15*60*1000;
 
 /** These two published players explicitly reject sandboxed ancestors.
@@ -16,7 +16,7 @@ export function supportedStreamPlayer(raw:string){
  try{const url=new URL(raw.replace(/&amp;/gi,'&'),'https://www.soccerstreams.zone/');
   if(url.protocol!=='https:'||url.username||url.password||url.port)return null;
   // Exact replacement hosts observed in the listing site's published player frames.
-  const current=url.hostname==='sportsoonline.click'&&url.pathname.startsWith('/channels/')||url.hostname==='embedcenter.st'&&url.pathname.startsWith('/embed/')||url.hostname==='thedaddy.li'&&/^\/stream\/stream-\d+\.php$/.test(url.pathname)||url.hostname==='vcdn-4728.website'&&url.pathname==='/shopping2/'&&/^(?:sky_sport_main_event_uk|tntsports1)$/.test(url.searchParams.get('channel_id')||'');
+  const current=url.hostname==='sporrtsonline.top'&&/^\/channels\/(?:hd|pt|bra)\/[a-z0-9]+\.php$/.test(url.pathname)||url.hostname==='streamec.st'&&/^\/embed\/ch\d+\.php$/.test(url.pathname)||url.hostname==='sportsoonline.click'&&url.pathname.startsWith('/channels/')||url.hostname==='embedcenter.st'&&url.pathname.startsWith('/embed/')||url.hostname==='thedaddy.li'&&/^\/stream\/stream-\d+\.php$/.test(url.pathname)||url.hostname==='vcdn-4728.website'&&url.pathname==='/shopping2/'&&/^(?:sky_sport_main_event_uk|tntsports1)$/.test(url.searchParams.get('channel_id')||'');
   const supported=current||/^(?:w\d+\.)?sportsonliine\.click$/.test(url.hostname)||/^(?:ww?\d+\.)?sportsonnline\.click$/.test(url.hostname)||url.hostname==='dlive.sx';
   return supported?url.href:null;
  }catch{return null;}
