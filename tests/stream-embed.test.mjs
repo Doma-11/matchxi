@@ -12,7 +12,25 @@ test('follows only the reviewed listing domain migration; provider redirects rem
   await assert.rejects(fetchStreamPage('https://dlive.sx/stream/player.php'),/Unexpected stream redirect/);
  }finally{globalThis.fetch=original;}
 });
+test('cached .click listings can follow the observed .buzz migration without accepting other hosts',async()=>{
+ const original=globalThis.fetch,calls=[];
+ try{
+  globalThis.fetch=async url=>{calls.push(String(url));return calls.length===1?new Response(null,{status:301,headers:{Location:'https://www.soccerstreams.buzz/watch/hd-1.htm'}}):new Response('<iframe src="https://embedcenter.st/embed/ch1.php"></iframe>');};
+  const response=await fetchStreamPage('https://www.soccerstreams.click/watch/hd-1.htm');
+  assert.equal(publishedStreamPlayer(await response.text()),'https://embedcenter.st/embed/ch1.php');
+  assert.deepEqual(calls,['https://www.soccerstreams.click/watch/hd-1.htm','https://www.soccerstreams.buzz/watch/hd-1.htm']);
+  globalThis.fetch=async()=>new Response(null,{status:302,headers:{Location:'https://www.soccerstreams.buzz.evil.example/watch/hd-1.htm'}});
+  await assert.rejects(fetchStreamPage('https://www.soccerstreams.click/watch/hd-1.htm'),/Unexpected stream redirect/);
+ }finally{globalThis.fetch=original;}
+});
 test('uses only published HTTPS players on the supported provider',()=>{assert.equal(publishedStreamPlayer('<iframe src="https://w6.sportsonliine.click/channels/hd/hd1.php"></iframe>'),'https://w6.sportsonliine.click/channels/hd/hd1.php');for(const src of ['http://w6.sportsonliine.click/x','https://evil.example/x','javascript:alert(1)'])assert.equal(publishedStreamPlayer(`<iframe src="${src}"></iframe>`),null);});
+test('recognizes the December listing players with exact host and path checks',()=>{
+ for(const src of ['https://sporrtsonline.top/channels/hd/hd2.php','https://streamec.st/embed/ch4.php']){
+  assert.equal(publishedStreamPlayer(`<iframe src="${src}"></iframe>`),src);
+  assert.equal(streamPlayerSandbox(src),'allow-scripts allow-same-origin allow-forms allow-presentation');
+ }
+ for(const src of ['https://sporrtsonline.top.evil.example/channels/hd/hd2.php','https://sporrtsonline.top/ads','https://sporrtsonline.top/channels/hd/../../ads.php','https://streamec.st.evil.example/embed/ch4.php','https://streamec.st/embed/ads.php','http://streamec.st/embed/ch4.php','https://user:pass@streamec.st/embed/ch4.php'])assert.equal(publishedStreamPlayer(`<iframe src="${src}"></iframe>`),null);
+});
 test('does not bypass X-Frame-Options or CSP ancestor restrictions',()=>{assert.equal(allowsStreamEmbedding(new Headers(),app),true);for(const x of ['DENY','SAMEORIGIN'])assert.equal(allowsStreamEmbedding(new Headers({'X-Frame-Options':x}),app),false);for(const csp of ["frame-ancestors 'none'","frame-ancestors 'self'","frame-ancestors https://another.example"])assert.equal(allowsStreamEmbedding(new Headers({'Content-Security-Policy':csp}),app),false);assert.equal(allowsStreamEmbedding(new Headers({'Content-Security-Policy':`frame-ancestors ${app}`}),app),true);});
 
 test('follows canonical slash redirects but rejects a different host',async()=>{const original=globalThis.fetch;let calls=[];globalThis.fetch=async url=>{calls.push(String(url));return calls.length===1?new Response(null,{status:301,headers:{Location:'/hd-1/'}}):new Response('player');};try{const response=await fetchStreamPage('https://www.soccerstreams.zone/hd-1');assert.equal(response.status,200);assert.deepEqual(calls,['https://www.soccerstreams.zone/hd-1','https://www.soccerstreams.zone/hd-1/']);globalThis.fetch=async()=>new Response(null,{status:302,headers:{Location:'https://evil.example/player'}});await assert.rejects(()=>fetchStreamPage('https://www.soccerstreams.zone/hd-1'));}finally{globalThis.fetch=original;}});
