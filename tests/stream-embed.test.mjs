@@ -27,7 +27,6 @@ test('uses only published HTTPS players on the supported provider',()=>{assert.e
 test('recognizes the December listing players with exact host and path checks',()=>{
  for(const src of ['https://sporrtsonline.top/channels/hd/hd2.php','https://streamec.st/embed/ch4.php']){
   assert.equal(publishedStreamPlayer(`<iframe src="${src}"></iframe>`),src);
-  assert.equal(streamPlayerSandbox(src),'allow-scripts allow-same-origin allow-forms allow-presentation');
  }
  for(const src of ['https://sporrtsonline.top.evil.example/channels/hd/hd2.php','https://sporrtsonline.top/ads','https://sporrtsonline.top/channels/hd/../../ads.php','https://streamec.st.evil.example/embed/ch4.php','https://streamec.st/embed/ads.php','http://streamec.st/embed/ch4.php','https://user:pass@streamec.st/embed/ch4.php'])assert.equal(publishedStreamPlayer(`<iframe src="${src}"></iframe>`),null);
 });
@@ -55,7 +54,7 @@ test('recognizes the replacement player hosts published in current live listings
  for(const src of ['https://thedaddy.li.evil.example/stream/stream-38.php','https://thedaddy.li/ads','https://thedaddy.li/stream/stream-x.php','https://vcdn-4728.website.evil.example/shopping2/?channel_id=tntsports1','https://vcdn-4728.website/shopping2/?channel_id=unknown','https://vcdn-4728.website/ads?channel_id=tntsports1','http://thedaddy.li/stream/stream-38.php','https://user:secret@thedaddy.li/stream/stream-38.php'])assert.equal(publishedStreamPlayer(`<iframe src="${src}"></iframe>`),null);
 });
 
-test('sandbox compatibility exception is limited to the two observed rejecting providers',()=>{
- for(const src of ['https://sportsoonline.click/channels/hd/hd1.php','https://embedcenter.st/embed/ch1.php'])assert.equal(streamPlayerSandbox(src),undefined);
- for(const src of ['https://sportsoonline.click/ads','https://sportsoonline.click.evil.example/channels/hd/hd1.php','https://embedcenter.st.evil.example/embed/ch1.php','http://embedcenter.st/embed/ch1.php','https://thedaddy.li/stream/stream-38.php','https://dlive.sx/stream/stream-31.php','https://vcdn-4728.website/shopping2/?channel_id=tntsports1'])assert.equal(streamPlayerSandbox(src),'allow-scripts allow-same-origin allow-forms allow-presentation');
+test('sandbox compatibility includes the observed embedcenter wrapper but excludes other providers and invalid paths',()=>{
+ for(const src of ['https://sportsoonline.click/channels/hd/hd1.php','https://embedcenter.st/embed/ch1.php','https://streamec.st/embed/ch6.php'])assert.equal(streamPlayerSandbox(src),undefined);
+ for(const src of ['https://sportsoonline.click/ads','https://sportsoonline.click.evil.example/channels/hd/hd1.php','https://embedcenter.st.evil.example/embed/ch1.php','http://embedcenter.st/embed/ch1.php','https://thedaddy.li/stream/stream-38.php','https://dlive.sx/stream/stream-31.php','https://vcdn-4728.website/shopping2/?channel_id=tntsports1','https://sporrtsonline.top/channels/hd/hd2.php','https://streamec.st/embed/ads.php','https://streamec.st.evil.example/embed/ch6.php','http://streamec.st/embed/ch6.php','https://user:pass@streamec.st/embed/ch6.php','https://streamec.st:8443/embed/ch6.php'])assert.equal(streamPlayerSandbox(src),'allow-scripts allow-same-origin allow-forms allow-presentation');
 });
