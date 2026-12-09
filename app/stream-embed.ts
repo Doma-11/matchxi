@@ -1,14 +1,15 @@
 export const STREAM_PLAYER_VERSION='4';
 export const STREAM_PLAYER_TTL_MS=15*60*1000;
 
-/** These two published players explicitly reject sandboxed ancestors.
+/** These published players explicitly reject sandboxed ancestors.
+ * streamec.st wraps embedcenter.st, so its ancestor frame needs the same policy.
  * This exception gives the provider frame normal browser popup and navigation
  * capabilities. Keep it limited to reviewed, explicitly opened player URLs.
  * Other providers retain the existing sandbox; host/path validation still applies.
  */
 export function streamPlayerSandbox(raw:string){
  const reviewed=supportedStreamPlayer(raw);
- if(reviewed&&['sportsoonline.click','embedcenter.st'].includes(new URL(reviewed).hostname))return undefined;
+ if(reviewed&&['sportsoonline.click','embedcenter.st','streamec.st'].includes(new URL(reviewed).hostname))return undefined;
  return 'allow-scripts allow-same-origin allow-forms allow-presentation';
 }
 
