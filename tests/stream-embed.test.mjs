@@ -23,6 +23,22 @@ test('cached .click listings can follow the observed .buzz migration without acc
   await assert.rejects(fetchStreamPage('https://www.soccerstreams.click/watch/hd-1.htm'),/Unexpected stream redirect/);
  }finally{globalThis.fetch=original;}
 });
+test('cached listings follow the reviewed Boxing Day migration and retain the channel path',async()=>{
+ const original=globalThis.fetch,calls=[];
+ try{
+  globalThis.fetch=async url=>{
+   const current=String(url);calls.push(current);
+   if(current.includes('soccerstreams.click'))return new Response(null,{status:301,headers:{Location:current.replace('soccerstreams.click','soccerstreams.buzz')}});
+   if(current.includes('soccerstreams.buzz'))return new Response(null,{status:301,headers:{Location:current.replace('soccerstreams.buzz','soccerstreams.rocks')}});
+   return new Response('<iframe src="https://streamec.st/embed/ch3.php"></iframe>');
+  };
+  const response=await fetchStreamPage('https://www.soccerstreams.click/watch/stream-3.htm');
+  assert.equal(publishedStreamPlayer(await response.text()),'https://streamec.st/embed/ch3.php');
+  assert.deepEqual(calls,['https://www.soccerstreams.click/watch/stream-3.htm','https://www.soccerstreams.buzz/watch/stream-3.htm','https://www.soccerstreams.rocks/watch/stream-3.htm']);
+  globalThis.fetch=async()=>new Response(null,{status:302,headers:{Location:'https://www.soccerstreams.rocks.evil.example/watch/stream-3.htm'}});
+  await assert.rejects(fetchStreamPage('https://www.soccerstreams.buzz/watch/stream-3.htm'),/Unexpected stream redirect/);
+ }finally{globalThis.fetch=original;}
+});
 test('uses only published HTTPS players on the supported provider',()=>{assert.equal(publishedStreamPlayer('<iframe src="https://w6.sportsonliine.click/channels/hd/hd1.php"></iframe>'),'https://w6.sportsonliine.click/channels/hd/hd1.php');for(const src of ['http://w6.sportsonliine.click/x','https://evil.example/x','javascript:alert(1)'])assert.equal(publishedStreamPlayer(`<iframe src="${src}"></iframe>`),null);});
 test('recognizes the December listing players with exact host and path checks',()=>{
  for(const src of ['https://sporrtsonline.top/channels/hd/hd2.php','https://streamec.st/embed/ch4.php']){
